@@ -1,8 +1,9 @@
 \documentclass[12pt,a4paper]{report}
 
-% ---------- Packages ----------
+% -------------------- Packages --------------------
 \usepackage[a4paper,margin=1in]{geometry}
 \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{setspace}
@@ -15,31 +16,37 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{titlesec}
+\usepackage{microtype}
 
+% -------------------- Formatting --------------------
 \graphicspath{{documentation/}}
 \setstretch{1.15}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{4pt}
 \setlength{\parindent}{15pt}
-\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,partopsep=0pt}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt,partopsep=0pt}
 \titlespacing*{\chapter}{0pt}{-10pt}{14pt}
 \titlespacing*{\section}{0pt}{10pt}{4pt}
 \titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
 \hypersetup{
     colorlinks=true,
-    linkcolor=blue,
+    linkcolor=black,
     urlcolor=blue,
-    citecolor=blue
+    citecolor=black,
+    pdftitle={Thapar Trade - Final Software Engineering Project Report},
+    pdfauthor={Thapar Trade Project Team}
 }
+
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
 
-% Helper: a diagram gets its own clean page with its caption
+% Insert a diagram on a separate page, with a short explanation.
 \newcommand{\projectdiagram}[3]{%
     \clearpage
     \section{#1}
     #2
     \begin{center}
-        \includegraphics[width=0.97\textwidth,height=0.80\textheight,keepaspectratio]{#3}
+        \includegraphics[width=0.97\textwidth,height=0.76\textheight,keepaspectratio]{#3}
         \captionof{figure}{#1}
     \end{center}
     \clearpage
@@ -47,7 +54,7 @@
 
 \begin{document}
 
-% ---------- Title Page ----------
+% -------------------- Title Page --------------------
 \begin{titlepage}
     \centering
     \vspace*{1cm}
@@ -59,13 +66,16 @@
     \vspace{0.5cm}
     {\Large Final Software Engineering Project Report\par}
     \vspace{1.8cm}
+
     \textbf{Submitted by}\\[0.5cm]
     Rajbir Singh -- 1024030453\\
     Chitesh Jindal -- 1024030454\\
     Ishan Garg -- 1024031095\\[1.3cm]
+
     \textbf{Submitted to:} Jeelani Asif\\[0.5cm]
     \textbf{Course:} UCS503P -- Software Engineering Lab\\[0.3cm]
     \textbf{Academic Year:} 2026
+
     \vfill
     Thapar Institute of Engineering \& Technology\\
     Patiala, Punjab
@@ -73,78 +83,259 @@
 
 \pagenumbering{roman}
 
-% ---------- Abstract ----------
+% -------------------- Abstract --------------------
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-Thapar Trade is a campus marketplace prototype designed for the Thapar community.
-It provides a single interface for discovering campus listings, publishing items
-for sale, saving favourites, managing a cart, completing checkout through a
-simulated payment flow, viewing orders, and tracking order status. The project
-also includes listing reports and administrative moderation features.
 
-The frontend is designed to operate as a standalone academic prototype, using
-browser local storage for persistence. An optional FastAPI and SQLite backend is
-also included for local full-stack demonstration. The report describes the
-problem, requirements, system design, implementation, testing, project schedule,
-results, limitations, and future scope.
+Thapar Trade is a web-based peer-to-peer marketplace prototype developed to
+facilitate buying, selling, and exchanging products within the Thapar Institute
+community. The primary objective is to provide a centralised platform where
+students can discover available products, publish their own listings, and manage
+marketplace-related activities through a structured digital interface.
+
+The application brings together several marketplace functions, including
+registration and login interfaces, product browsing, keyword-based searching,
+category filtering, listing management, favourites, shopping-cart operations,
+simulated checkout, order history, order-status tracking, ratings, reviews,
+listing reports, and administrative moderation. These features are organised
+into functional modules to make the application easier to understand and use.
+
+The frontend is developed using React.js, JavaScript, and CSS. Browser local
+storage is used to retain supported application data in the standalone
+prototype. An optional backend implementation using FastAPI and SQLite is
+included for local full-stack demonstration. The GitHub Pages frontend build
+operates independently and does not require that optional backend.
+
+The project applies software engineering practices across requirement
+analysis, system design, implementation, testing, and documentation. The
+supporting documentation includes system-design diagrams, test cases, and a
+Gantt chart. The project demonstrates the practical development of a
+campus-oriented marketplace prototype and provides a foundation for future
+enhancements such as centralised data storage, secure institutional
+authentication, real payment integration, and automated notifications.
 
 \tableofcontents
 \listoffigures
 \clearpage
 \pagenumbering{arabic}
 
-% ---------- 1 Introduction ----------
+% ====================================================
+% CHAPTER 1: INTRODUCTION
+% ====================================================
 \chapter{Introduction}
+
 Thapar Trade is a web-based campus marketplace intended for members of the
-Thapar community. The platform brings common peer-to-peer marketplace activities
-into one place. Users can browse available items, search and filter listings,
-publish and manage their own listings, save items, manage a cart, and view orders.
-The project focuses on making campus item discovery and exchange more organised
-than relying only on informal messages or separate communication groups.
+Thapar Institute community. The platform brings common peer-to-peer marketplace
+activities into one place. Users can browse available items, search and filter
+listings, publish and manage their own listings, save favourites, manage a
+cart, and view orders. The project focuses on making campus item discovery and
+exchange more organised than relying only on informal messages or separate
+communication groups.
+
+The application is designed around the needs of three broad user roles:
+buyers, sellers, and administrators. Buyers use the marketplace to discover
+products and manage their purchase workflow. Sellers use listing-management
+features to publish and maintain product information. Administrative
+functionality supports basic marketplace oversight, including moderation of
+reported listings and order-related management.
+
+The project is an academic software engineering prototype. It demonstrates
+the practical application of frontend development, data persistence, modular
+software design, requirement analysis, system modelling, and functional
+testing.
+
+\section{Project Overview}
+
+Thapar Trade provides a common digital interface for campus-related product
+discovery and exchange. Instead of requiring users to search through unrelated
+messages, the marketplace presents product listings in an organised format.
+Users can explore available items, inspect their information, save listings
+for later, and manage selected products through a cart.
+
+The seller workflow allows users to create listings and maintain their
+published information. The application also includes order-related features
+that demonstrate how a purchase workflow can be represented in a marketplace
+prototype. The checkout process uses simulated payment rather than processing
+a real financial transaction.
+
+\section{Motivation}
+
+Students may need to buy or sell books, electronic accessories, stationery,
+hostel essentials, and other useful items during their time on campus. Informal
+communication channels can be useful for sharing information, but product
+details may become difficult to locate when many unrelated messages are
+combined.
+
+A campus-focused marketplace can make this process more organised by
+providing a common place for listings and product discovery. The project also
+provides an opportunity to apply software engineering concepts to a practical
+problem and to understand the stages involved in developing a web application.
 
 \section{Project Objectives}
+
+The primary objectives of Thapar Trade are:
+
 \begin{itemize}
     \item Provide a central marketplace interface for the Thapar community.
     \item Allow users to create, edit, and delete item listings.
     \item Support marketplace browsing, keyword search, and category filtering.
     \item Provide favourites and cart functionality.
     \item Support checkout using a simulated payment flow.
-    \item Provide order history and order-status tracking.
-    \item Support listing reports and administrative moderation.
+    \item Provide order history and order-status visibility.
+    \item Support ratings, reviews, and listing reports.
+    \item Provide administrative moderation and order-management controls.
+    \item Apply modular design principles to organise application functionality.
+    \item Validate major application workflows through functional testing.
 \end{itemize}
 
-% ---------- 2 Background ----------
+\section{Project Scope}
+
+The scope of the project covers the development of a functional campus
+marketplace prototype. It includes the frontend interface, marketplace
+operations, listing management, favourites, cart and checkout workflows,
+order-related features, reviews, reporting, and administrative functionality.
+
+The standalone frontend uses browser local storage for supported data
+persistence. An optional FastAPI backend with SQLite is included separately
+for local full-stack demonstration. The GitHub Pages frontend build does not
+depend on this optional backend.
+
+The current project is an academic prototype rather than a complete
+commercial marketplace. Real payment processing, production-grade identity
+verification, and large-scale hosted database management are outside the
+implemented standalone scope.
+
+% ====================================================
+% CHAPTER 2: BACKGROUND
+% ====================================================
 \chapter{Background}
-Campus communities regularly exchange items among students. When listings are
-shared through informal channels, users may need to search through unrelated
-messages, contact sellers separately, and keep track of item details manually.
-A dedicated marketplace can organise listings and provide a consistent interface
-for browsing and managing exchanges.
 
-Thapar Trade addresses this context with a campus-focused marketplace prototype.
-It groups listing discovery, seller information, saved listings, cart operations,
-and order-related workflows in one application.
+Campus communities regularly exchange items among students. These exchanges
+may involve academic materials, electronics, accessories, furniture, and
+everyday essentials. When listings are shared through informal channels,
+users may need to search through unrelated messages, contact sellers
+separately, and keep track of item details manually.
 
-% ---------- 3 Problem Statement ----------
+Thapar Trade addresses this context with a campus-focused marketplace
+prototype. It groups listing discovery, seller information, saved listings,
+cart operations, and order-related workflows in one application.
+
+\section{Existing Approach}
+
+In a typical campus environment, students may use informal communication
+groups, personal contacts, or general online marketplaces to exchange
+products. Although these methods allow buyers and sellers to communicate,
+they do not always provide a structured marketplace experience.
+
+Product details can be distributed across multiple conversations. Users may
+need to search repeatedly to locate a particular item, compare product
+information, or identify whether a listing is still relevant. Sellers may
+also need to communicate updates manually when product details or
+availability change.
+
+\section{Need for a Dedicated Marketplace}
+
+A dedicated marketplace provides a structured alternative by bringing
+product discovery and listing management into one application. Listings can
+be presented consistently, while search and category filtering help users
+locate relevant products.
+
+The main benefits of a dedicated campus marketplace include:
+
+\begin{itemize}
+    \item Centralised presentation of product listings.
+    \item Easier product discovery through search and categories.
+    \item A consistent interface for publishing and maintaining listings.
+    \item Convenient access to saved products through favourites.
+    \item A structured cart and simulated checkout workflow.
+    \item Better visibility of order-related information.
+    \item Basic moderation facilities for reported content.
+\end{itemize}
+
+\section{Relevance of Software Engineering Concepts}
+
+The development of Thapar Trade demonstrates several software engineering
+concepts. Requirement analysis was used to identify the expected
+functionalities. System modelling was used to represent actors, activities,
+classes, interactions, deployment, and data relationships. Modular
+implementation was used to organise the application into functional areas.
+
+Functional testing was performed to examine important user workflows.
+Project planning and documentation were also used to record development
+activities and system design decisions.
+
+% ====================================================
+% CHAPTER 3: PROBLEM STATEMENT
+% ====================================================
 \chapter{Problem Statement}
-Students need a convenient way to discover and publish items within their campus
-community. Informal channels do not necessarily provide structured listing
-details, category-based discovery, saved items, cart management, or a consistent
-way to review order status.
+
+Students need a convenient way to discover and publish items within their
+campus community. Informal channels do not necessarily provide structured
+listing details, category-based discovery, saved items, cart management, or
+a consistent way to review order status.
 
 The problem addressed by Thapar Trade is the absence of a single organised
 campus marketplace interface that brings these activities together for the
 Thapar community.
 
-% ---------- 4 Requirements ----------
+\section{Detailed Problem Analysis}
+
+\subsection{Scattered Product Information}
+
+Product information shared through informal communication channels may be
+spread across multiple conversations. Users can find it difficult to locate
+a particular listing or return to product details at a later time.
+
+\subsection{Limited Product Organisation}
+
+Informal communication channels may not provide consistent category-based
+browsing. This can make it harder for users to discover products according
+to their requirements.
+
+\subsection{Difficulty Managing Listings}
+
+Sellers need a convenient method to publish products, update descriptions,
+modify prices, and remove listings when items are no longer available.
+Without a dedicated interface, these operations may require repeated manual
+communication.
+
+\subsection{Lack of Structured Purchase Management}
+
+Buyers may need a way to collect products of interest before proceeding with
+a purchase. A favourites feature and a cart provide separate ways to save
+items and organise products selected for checkout.
+
+\subsection{Limited Moderation Facilities}
+
+A marketplace requires basic mechanisms for users to report listings that
+may need attention. Administrative moderation provides a way to review
+reported content and support the organisation of the platform.
+
+\section{Proposed Problem Resolution}
+
+Thapar Trade addresses these issues by providing a centralised marketplace
+interface with product discovery, listing management, favourites, cart
+operations, checkout, order history, reporting, and administrative
+moderation. The objective is to reduce the complexity of campus-level
+product exchanges through a structured digital platform.
+
+% ====================================================
+% CHAPTER 4: REQUIREMENTS ANALYSIS
+% ====================================================
 \chapter{Requirements Analysis}
+
+Requirement analysis identifies what the system is expected to do and the
+conditions under which it should operate. The requirements for Thapar Trade
+are divided into functional and non-functional requirements.
+
 \section{Functional Requirements}
+
 \begin{enumerate}
     \item Users can access the registration and login interface.
     \item Users can browse marketplace listings and view item details.
     \item Users can search listings by keyword and filter by category.
     \item Users can create, edit, and delete their own listings.
-    \item Users can add and remove listings from favourites.
+    \item Users can add listings to and remove listings from favourites.
     \item Users can add eligible items to a cart and manage quantities.
     \item Users can proceed through checkout using the simulated payment flow.
     \item Users can view order history and order status.
@@ -152,37 +343,225 @@ Thapar community.
     \item Administrators can access moderation and order-management controls.
 \end{enumerate}
 
+\section{Detailed Functional Requirements}
+
+\subsection{User Access}
+
+The application provides registration and login interfaces through which
+users can access marketplace workflows. These interfaces represent the
+basic user access flow of the prototype. The current academic implementation
+should not be interpreted as production-grade identity verification.
+
+\subsection{Product Discovery}
+
+Users can browse available listings and view relevant product information.
+The marketplace supports keyword searching and category filtering to help
+users locate specific items.
+
+\subsection{Product Listing Management}
+
+Sellers can create new listings by providing the required product
+information. Existing listings can be edited to update details or deleted
+when they are no longer available.
+
+\subsection{Favourites Management}
+
+Users can save listings that they may want to revisit. They can also remove
+products from their favourites list when they are no longer interested.
+
+\subsection{Shopping Cart}
+
+The cart allows users to collect eligible products before checkout. Users
+can manage quantities and remove products that they no longer wish to
+purchase.
+
+\subsection{Checkout and Order Management}
+
+The checkout module collects the required order information and creates an
+order record through the simulated payment workflow. Users can subsequently
+access their order history and view order status.
+
+\subsection{Reviews and Reporting}
+
+The system includes rating and review functionality for feedback and
+listing-report functionality for raising concerns about marketplace content.
+
+\subsection{Administrative Operations}
+
+Administrators can access moderation and order-management controls. These
+functions support review of reported listings and basic management of
+marketplace activities.
+
 \section{Non-Functional Requirements}
+
+\subsection{Usability}
+
+The interface should provide clear navigation, readable product
+information, and easily accessible controls. Common operations should
+require minimal navigation.
+
+\subsection{Performance}
+
+The application should provide responsive interactions for routine
+activities such as browsing listings, searching products, and managing
+the cart.
+
+\subsection{Maintainability}
+
+The codebase should be organised into manageable components and modules.
+This makes future modifications, debugging, and feature additions easier.
+
+\subsection{Portability}
+
+The web application should operate through supported modern browsers and
+adapt to different screen sizes.
+
+\subsection{Reliability}
+
+Supported application data should remain available after browser refreshes
+through the standalone prototype's local storage mechanism, subject to
+browser storage availability and the user's browser environment.
+
+\subsection{Security Considerations}
+
+The system should consider appropriate access restrictions for user and
+administrative operations. The current academic prototype does not provide
+production-grade authentication or server-side authorisation.
+
+\section{Assumptions and Constraints}
+
+\subsection{Assumptions}
+
 \begin{itemize}
-    \item The interface should be usable on desktop and mobile screen sizes.
-    \item Common marketplace actions should be presented through a consistent UI.
-    \item The standalone prototype should retain supported data across browser refreshes.
-    \item The codebase should support local development and production build generation.
+    \item Users have access to a modern web browser.
+    \item Users provide relevant information while creating product listings.
+    \item Users interact with the application through its available interface.
+    \item The standalone prototype operates within the storage capabilities
+    of the user's browser.
+    \item Administrative operations are performed by users with access to
+    the relevant controls.
 \end{itemize}
 
-% ---------- 5 Proposed Solution ----------
+\subsection{Constraints}
+
+\begin{itemize}
+    \item The standalone frontend uses browser local storage.
+    \item The checkout process uses simulated payments.
+    \item The project is developed within an academic project timeline.
+    \item The optional backend is intended for local demonstration.
+    \item Production-level infrastructure and security are outside the
+    current standalone scope.
+\end{itemize}
+
+\section{Hardware and Software Requirements}
+
+\subsection{Hardware Requirements}
+
+The application can be developed and accessed using a standard computer
+system with sufficient resources to run a modern web browser and development
+environment.
+
+\begin{itemize}
+    \item Computer or laptop.
+    \item Internet connection for accessing the hosted frontend.
+    \item Sufficient memory and storage for development tools and project files.
+\end{itemize}
+
+\subsection{Software Requirements}
+
+\begin{itemize}
+    \item Operating system: Windows, macOS, or Linux.
+    \item Frontend framework: React.js.
+    \item Programming language: JavaScript.
+    \item Styling: CSS.
+    \item Development environment: Visual Studio Code or equivalent.
+    \item Runtime: Node.js.
+    \item Optional backend: FastAPI.
+    \item Optional database: SQLite.
+    \item Browser: Modern web browser.
+    \item Version control: Git and GitHub.
+\end{itemize}
+
+% ====================================================
+% CHAPTER 5: PROPOSED SOLUTION
+% ====================================================
 \chapter{Proposed Solution}
-Thapar Trade provides a central web interface for campus marketplace activities.
-A user can browse listings, search for an item, apply category filters, save
-favourites, and manage eligible products in a cart. A seller can create and
-manage listings. The application also provides checkout, simulated payment,
-order history, and order-status workflows. Reporting and administrative
-moderation features support basic marketplace oversight.
+
+Thapar Trade provides a central web interface for campus marketplace
+activities. A user can browse listings, search for an item, apply category
+filters, save favourites, and manage eligible products in a cart. A seller
+can create and manage listings. The application also provides checkout,
+simulated payment, order history, and order-status workflows. Reporting and
+administrative moderation features support basic marketplace oversight.
+
+\section{Solution Overview}
+
+The proposed solution integrates the major activities involved in
+campus-level buying and selling. The application is divided into functional
+modules, with each module responsible for a particular set of operations.
+This modular approach improves organisation and makes individual
+functionalities easier to understand and maintain.
+
+\section{User Roles}
+
+\subsection{Buyer}
+
+A buyer primarily interacts with the marketplace to discover and select
+products. The buyer can browse listings, search by keywords, apply category
+filters, save favourites, manage the shopping cart, and proceed through
+the checkout workflow. Order history and order-status information provide
+a way to review previous order activity.
+
+\subsection{Seller}
+
+A seller uses listing-management functionality to publish products and
+maintain existing listings. The seller can create a listing, update
+product information, or remove a listing when required.
+
+\subsection{Administrator}
+
+The administrator is responsible for basic marketplace oversight.
+Administrative functionality includes reviewing reported listings,
+moderation operations, and order-related management.
 
 \section{Main Modules}
+
 \begin{description}
-    \item[Authentication interface:] Provides the user registration and login flow.
-    \item[Marketplace:] Displays listings and supports search and category filtering.
-    \item[Listing management:] Supports creating, editing, and deleting listings.
-    \item[Favourites and cart:] Supports saving listings and managing eligible cart items.
-    \item[Checkout and orders:] Supports checkout with simulated payment and order records.
-    \item[Reviews and reports:] Supports feedback and listing-report workflows.
-    \item[Administration:] Provides listing moderation and order-management controls.
+    \item[Authentication interface:] Provides the user registration and
+    login flow.
+    \item[Marketplace:] Displays listings and supports search and
+    category filtering.
+    \item[Listing management:] Supports creating, editing, and deleting
+    listings.
+    \item[Favourites and cart:] Supports saving listings and managing
+    eligible cart items.
+    \item[Checkout and orders:] Supports checkout with simulated payment
+    and order records.
+    \item[Reviews and reports:] Supports feedback and listing-report
+    workflows.
+    \item[Administration:] Provides listing moderation and
+    order-management controls.
 \end{description}
 
-% ---------- 6 Architecture ----------
+\section{Module Interaction}
+
+The modules work together to support the marketplace workflow. A user
+accesses the application and explores available listings. When a suitable
+product is found, the user may save it to favourites or add it to the cart.
+The user can then proceed to checkout, where the simulated payment workflow
+creates an order record.
+
+On the seller side, listing management allows products to be added,
+modified, and removed. Administrative features provide marketplace
+management through moderation controls.
+
+% ====================================================
+% CHAPTER 6: SYSTEM ARCHITECTURE AND TECHNOLOGY
+% ====================================================
 \chapter{System Architecture and Technology}
+
 \section{Technology Stack}
+
 \begin{itemize}
     \item \textbf{Frontend:} React.js
     \item \textbf{Programming language:} JavaScript
@@ -193,160 +572,578 @@ moderation features support basic marketplace oversight.
 \end{itemize}
 
 \section{Architecture Overview}
-The standalone frontend provides the user interface and marketplace workflows.
-Browser local storage is used for persistence in the academic prototype. An
-optional FastAPI and SQLite backend is included separately for local full-stack
-demonstration. The GitHub Pages frontend build does not require that optional
-backend.
+
+The standalone frontend provides the user interface and marketplace
+workflows. Browser local storage is used for persistence in the academic
+prototype. An optional FastAPI and SQLite backend is included separately
+for local full-stack demonstration. The GitHub Pages frontend build does
+not require that optional backend.
+
+\section{Frontend Architecture}
+
+The frontend is developed using React.js and JavaScript. React provides a
+component-based architecture that allows the application interface to be
+divided into reusable components. This approach helps separate different
+areas of the interface and makes individual components easier to update.
+
+The frontend is responsible for rendering marketplace pages, handling
+user interactions, managing search and filtering operations, presenting
+favourites and cart interfaces, and displaying checkout and order
+information.
+
+\section{Styling and User Interface}
+
+CSS is used to control the visual presentation of the application. It
+defines layout, spacing, colours, typography, component appearance, and
+responsive behaviour. Consistent styling helps users recognise common
+controls and navigate between different sections of the application.
+
+\section{Data Persistence}
+
+The standalone frontend uses browser local storage to retain supported
+application data. Local storage provides a simple persistence mechanism
+that allows stored information to remain available after the browser page
+is refreshed or reopened in the same browser environment.
+
+Local storage is specific to the browser environment. It is not equivalent
+to a centralised database, and data is not automatically synchronised
+between different devices or browsers. This makes it suitable for the
+standalone academic prototype but not a substitute for production
+multi-user data infrastructure.
+
+\section{Optional Backend Architecture}
+
+The project also includes an optional backend implementation using FastAPI
+and SQLite. FastAPI is a Python-based framework used to develop backend
+APIs. It can receive requests from a client, process application
+operations, and return structured responses.
+
+SQLite is a lightweight relational database that stores information in
+structured tables within a database file. The optional backend supports
+local full-stack demonstration. It is separate from the standalone
+GitHub Pages frontend and should not be considered a live production
+backend serving that frontend.
+
+\section{Technology Selection Rationale}
+
+\begin{itemize}
+    \item \textbf{React.js:} Selected for reusable UI components and
+    structured frontend development.
+    \item \textbf{JavaScript:} Used to implement application logic and
+    interactive functionality.
+    \item \textbf{CSS:} Used for interface styling and responsive layouts.
+    \item \textbf{Local Storage:} Provides simple browser-based persistence
+    for the standalone prototype.
+    \item \textbf{FastAPI:} Provides an optional framework for implementing
+    backend API operations.
+    \item \textbf{SQLite:} Provides lightweight relational data storage
+    for local backend demonstration.
+\end{itemize}
+
+\section{Software Development Methodology}
+
+The development of Thapar Trade follows an iterative approach in which
+the application is developed through smaller functional components.
+Initially, project requirements and expected functionalities were
+identified. The system structure and diagrams were then prepared to
+establish the design.
+
+After the design phase, frontend components and marketplace functionalities
+were implemented. Individual modules were checked to validate their
+expected behaviour. The iterative approach helped the team organise
+development activities, identify implementation issues, and make
+modifications during development.
+
+The major development stages included:
+
+\begin{enumerate}
+    \item Requirement identification and analysis.
+    \item System planning and design.
+    \item Architectural and interface design.
+    \item Frontend and optional backend implementation.
+    \item Functional testing and validation.
+    \item Documentation and final deployment preparation.
+\end{enumerate}
 
 \section{Important Prototype Scope}
-The frontend checkout uses simulated payment; it does not process a real
-financial transaction. Browser local storage is used for standalone persistence.
-The prototype authentication and administration mechanisms should not be
-interpreted as production-grade identity or access security.
 
-% ---------- 7 Diagrams ----------
+The frontend checkout uses simulated payment; it does not process a real
+financial transaction. Browser local storage is used for standalone
+persistence. The prototype authentication and administration mechanisms
+should not be interpreted as production-grade identity or access security.
+The optional backend is provided for local full-stack demonstration and
+is separate from the standalone GitHub Pages frontend.
+
+% ====================================================
+% CHAPTER 7: SYSTEM DESIGN DIAGRAMS
+% ====================================================
 \chapter{System Design Diagrams}
 
+This chapter presents the diagrams prepared during the design of Thapar
+Trade. The diagrams describe the system from different perspectives,
+including user interaction, structure, activity flow, object communication,
+deployment, data relationships, and data movement.
+
 \section{Use Case Diagram}
-The use case diagram presents the interactions between marketplace users and the main system functions.
+
+The Use Case Diagram represents the functional relationship between
+external actors and the Thapar Trade system. It provides an overview of
+the operations available to different categories of users.
+
+The primary actors represented in the project design are the buyer,
+seller, and administrator. Buyers interact with product browsing, search,
+favourites, cart management, checkout, and order-related functions.
+Sellers interact with listing creation and listing-management functions.
+Administrators interact with moderation and order-management operations.
+
+The diagram helps identify the system boundary and the responsibilities
+associated with each actor.
+
 \begin{center}
-    \includegraphics[width=0.97\textwidth,height=0.80\textheight,keepaspectratio]{User_case_diagram.png}
+    \includegraphics[width=0.97\textwidth,height=0.68\textheight,keepaspectratio]{User_case_diagram.png}
     \captionof{figure}{Use Case Diagram}
 \end{center}
-\clearpage
 
 \projectdiagram{Class Diagram}
-{The class diagram represents the main classes and their relationships in the system design.}
+{The Class Diagram represents the structural design of the application. It
+illustrates the main classes, their attributes, operations, and
+relationships as represented in the supplied design. It provides a
+conceptual view of the objects used to organise marketplace information
+and behaviour. The diagram helps explain how responsibilities can be
+distributed across the system.}
 {Class-diagram.png}
 
 \projectdiagram{Activity Diagram}
-{The activity diagram illustrates the flow of activities within the application.}
+{The Activity Diagram illustrates the flow of activities within the
+application. It represents the progression from an initial action through
+subsequent processing steps and decision points until a workflow reaches
+its completion. For Thapar Trade, activity modelling helps explain
+marketplace operations such as browsing a product, selecting an item,
+managing a cart, and proceeding through checkout, as represented in the
+design.}
 {Activity_diagram.jpg}
 
 \projectdiagram{Sequence Diagram}
-{The sequence diagram shows the sequence of interactions between system participants and components.}
+{The Sequence Diagram shows the time-ordered interactions between system
+participants and components. It illustrates how an operation is initiated,
+how the request moves between participating components, and how a response
+is returned. This view is useful for understanding the interaction flow
+between the user interface, application logic, and relevant
+data-handling components.}
 {Sequence-diagram.png}
 
 \projectdiagram{Collaboration Diagram}
-{The collaboration diagram presents the participating objects and their interaction relationships.}
+{The Collaboration Diagram presents the participating objects and their
+interaction relationships. It focuses on the organisation of objects and
+the communication links between them. In comparison with a sequence
+diagram, which emphasises the time order of interactions, a collaboration
+diagram highlights how participating objects are connected while
+completing an operation.}
 {Collaboration-diagram.png}
 
 \projectdiagram{Deployment Diagram}
-{The deployment diagram illustrates the deployment arrangement represented in the supplied project design.}
+{The Deployment Diagram illustrates the deployment arrangement represented
+in the supplied project design. It provides a view of the execution
+environment and the placement of software components. For the standalone
+implementation, the frontend is accessed through a supported web browser.
+The optional FastAPI and SQLite components are used separately for local
+full-stack demonstration.}
 {Deployment-Diagram.png}
 
 \projectdiagram{Entity Relationship Diagram}
-{The entity relationship diagram represents the data entities and relationships shown in the supplied design.}
+{The Entity Relationship Diagram represents the data entities and
+relationships shown in the supplied design. It provides a logical view
+of how information can be organised and associated. The diagram supports
+understanding of the relationships between marketplace records and the
+data structure used in the design.}
 {ER_diagram.png}
 
 \projectdiagram{Data Flow Diagram -- Level 0}
-{The Level 0 data flow diagram presents the system boundary and its external interactions.}
+{The Level 0 Data Flow Diagram presents the system boundary and its
+external interactions. It treats Thapar Trade as a high-level process
+and shows the exchange of information between external actors and the
+system. This diagram helps identify the main inputs and outputs associated
+with buyers, sellers, and administrators.}
 {DFD_level0.png}
 
 \projectdiagram{Data Flow Diagram -- Level 1}
-{The Level 1 data flow diagram expands the system processes and data flows.}
+{The Level 1 Data Flow Diagram expands the high-level system process into
+smaller processes and data flows. It provides a more detailed
+representation of the functional operations and the movement of
+information between them, according to the supplied design. This
+decomposition helps explain how the different functional areas of the
+application are organised.}
 {DFD_level1.png}
 
-% ---------- 8 Implementation ----------
+% ====================================================
+% CHAPTER 8: IMPLEMENTATION
+% ====================================================
 \chapter{Implementation Overview}
-\section{Marketplace and Listings}
-The marketplace interface supports listing discovery, keyword search, and
-category filtering. Listing management supports adding, editing, and deleting
-items. Item details and seller information are presented as part of the
-marketplace workflow.
 
-\section{Favourites and Cart}
-Users can save listings to favourites and manage eligible items in a cart.
-Cart quantity management and restrictions are part of the purchase workflow.
+This chapter describes the implementation of the main application
+functionalities. The implementation is organised into modules so that
+each major marketplace operation has a defined responsibility.
+
+\section{User Interface Implementation}
+
+The user interface is developed using React components. The
+component-based approach allows individual sections to be developed and
+maintained independently. The interface provides navigation between
+marketplace-related pages and presents information in a structured
+manner. Interactive controls allow users to perform operations through
+the application interface.
+
+\section{Marketplace and Listings}
+
+The marketplace interface supports listing discovery, keyword search,
+and category filtering. Users can explore available items and access
+relevant item and seller information.
+
+Listing management supports adding, editing, and deleting items. A seller
+can publish a new listing by providing the required product information.
+Existing information can be modified when details change, and a listing
+can be removed when it is no longer required.
+
+\section{Favourites Implementation}
+
+The favourites module allows users to save products that they are
+interested in. Instead of searching for the same product repeatedly,
+users can revisit saved listings through the favourites interface.
+Users can also remove products from the saved collection when they are
+no longer interested.
+
+\section{Cart Implementation}
+
+The cart module allows users to organise selected products before
+checkout. Users can add eligible items, modify quantities, and remove
+products from the cart. The cart provides an intermediate stage between
+product discovery and the checkout workflow.
 
 \section{Checkout and Order Management}
-The checkout workflow collects order information and creates an order record
-using the prototype's simulated payment process. Users can view order history
-and order status. No live payment gateway is represented by this prototype.
+
+The checkout module handles the transition from cart management to order
+creation. The prototype uses a simulated payment process. This allows
+the team to demonstrate the application-level order workflow without
+processing an actual financial transaction.
+
+After the simulated checkout operation, an order record is created for
+the user's order history. The order-management functionality provides
+access to previous orders and relevant order-status information.
 
 \section{Reviews, Reports, and Administration}
-The application includes ratings and reviews, listing reports, and an
-administrative moderation dashboard. Administrative features support review
-of listings and order-related status workflows.
 
-% ---------- 9 Testing ----------
+The application includes ratings and reviews for user feedback and
+listing reports for raising concerns about marketplace content.
+The administrative module provides controls for basic marketplace
+moderation. Administrators can review reported listings and access
+order-related management features.
+
+% ====================================================
+% CHAPTER 9: TESTING AND VALIDATION
+% ====================================================
 \chapter{Testing and Validation}
-The project team tested eight major test scenarios covering the principal
-application workflows. The detailed test cases, expected results, actual
-results, and execution status are included in the attached test-case document.
+
+Testing was performed to evaluate whether the major application
+workflows behaved according to their intended functionality. The
+project team tested eight major test scenarios covering principal
+application workflows. The detailed test cases, expected results,
+actual results, and execution status are included in the attached
+test-case document.
+
+\section{Testing Objectives}
+
+The primary objectives of testing were:
+
+\begin{itemize}
+    \item Verify access to the major marketplace interfaces.
+    \item Validate product browsing and search functionality.
+    \item Check listing creation and management operations.
+    \item Verify favourites and cart interactions.
+    \item Validate the simulated checkout and order-creation workflow.
+    \item Check order history and order-status visibility.
+    \item Verify reporting and administrative functionality.
+\end{itemize}
+
+\section{Testing Approach}
+
+The project team used functional testing to examine the major
+user-facing features. Individual operations were checked using
+defined input conditions and expected outputs. The observed behaviour
+was compared with the expected behaviour to identify unexpected
+results.
+
+The testing process focused on the application's principal workflows.
+The attached test-case document provides the detailed record of the
+scenarios and their execution status. The project does not claim
+large-scale load testing or a formal security audit.
+
+\section{Validation Areas}
+
+The main validation areas included marketplace browsing, product
+listing operations, cart management, checkout, order records, and
+administrative controls. These areas represent the principal
+interactions expected from the marketplace prototype.
+
+\section{Testing Outcome}
+
+The project includes eight major test scenarios covering important
+application workflows. These scenarios provide a structured record
+of the validation performed during development. The detailed
+test-case document is included below as supporting documentation.
 
 \clearpage
-% Keep Test_Cases.pdf in the same Overleaf folder as main.tex.
+% Keep Test_Cases.pdf at this exact relative path in the project folder.
 \includepdf[pages=-,pagecommand={},fitpaper=true]{documentation/test_cases/Test_Cases.pdf}
 \clearpage
 
-% ---------- 10 Gantt ----------
+% ====================================================
+% CHAPTER 10: PROJECT SCHEDULE
+% ====================================================
 \chapter{Project Schedule and Gantt Chart}
-The project schedule records the planned activities, assigned team members,
-progress, and dates across the project period. The complete Gantt chart is
-included below in its original spreadsheet-template layout.
+
+The project schedule records the planned activities, assigned team
+members, progress, and dates across the project period. The Gantt chart
+provides a visual representation of the project timeline and the
+relationship between development activities.
+
+\section{Project Planning}
+
+The development of Thapar Trade was organised into activities covering
+project initiation, requirement analysis, system design, implementation,
+testing, and documentation. Planning these activities helped the team
+maintain an overview of the work required for the project.
+
+\section{Development Phases}
+
+\begin{enumerate}
+    \item \textbf{Requirement Analysis:} Identification of the problem,
+    expected functionalities, users, and project scope.
+    \item \textbf{System Design:} Preparation of architectural
+    representations, UML diagrams, data models, and application workflows.
+    \item \textbf{Frontend Development:} Development of the marketplace
+    interface and its interactive components.
+    \item \textbf{Feature Implementation:} Implementation of listing
+    management, favourites, cart, checkout, order-related features,
+    and administrative operations.
+    \item \textbf{Testing:} Validation of major workflows and
+    documentation of test results.
+    \item \textbf{Final Documentation:} Preparation of the final report,
+    diagrams, test cases, presentation, and project schedule.
+\end{enumerate}
+
+\section{Importance of Project Scheduling}
+
+The Gantt chart provides a visual representation of project activities
+and their planned timelines. It helps the team understand the sequence
+of tasks, monitor progress, and identify activities that need to be
+completed before final submission. The complete Gantt chart is attached
+as supporting project documentation.
 
 \clearpage
-% Keep Gantt_Chart.pdf in the same Overleaf folder as main.tex.
-\includepdf[pages=-,pagecommand={},fitpaper=true]{documentation/gantt_chart/Gantt_Chart.pdf}
+% Keep Gantt_Chart.pdf at this exact relative path in the project folder.
+\includepdf[pages=-,pagecommand={},fitpaper=true]{gantt_chart/Gantt_Chart.pdf}
 \clearpage
 
-% ---------- 11 Results ----------
+% ====================================================
+% CHAPTER 11: RESULTS
+% ====================================================
 \chapter{Results}
-The delivered prototype brings the main campus marketplace workflows into one
-application. Its implemented scope includes marketplace browsing, listing
-management, search and filtering, favourites, cart operations, simulated
-checkout, order history and tracking, reviews, reports, and administrative
-moderation.
 
-The test-case document records the eight major scenarios tested by the project
-team. The project also includes the supplied system-design diagrams and the
-project schedule.
+The delivered prototype brings the main campus marketplace workflows
+into one application. Its documented scope includes marketplace
+browsing, listing management, search and filtering, favourites, cart
+operations, simulated checkout, order history and tracking, reviews,
+reports, and administrative moderation.
 
-% ---------- 12 Limitations ----------
+\section{Functional Results}
+
+The application provides a centralised interface for the major
+campus marketplace workflows. Users can explore listings, search
+for products, and apply category filters. Listing-management
+functionality supports creating, editing, and deleting listings.
+Favourites and cart operations support the product-selection
+workflow, while simulated checkout demonstrates order creation.
+
+Order history and order-status visibility provide a structured
+way to review order activity. Reviews, reports, and administrative
+moderation provide additional marketplace functions.
+
+\section{Software Engineering Results}
+
+Apart from application functionality, the project demonstrates
+the application of software engineering practices. Requirements
+were identified and organised into functional modules. System
+design diagrams were prepared to document the structure and
+behaviour of the system. Functional test scenarios were used
+to validate important workflows.
+
+The project also includes a Gantt chart documenting project
+planning and supporting technical documentation describing
+the design and implementation.
+
+\section{Overall Project Outcome}
+
+Thapar Trade demonstrates how a campus-specific marketplace can
+be designed and implemented using modern web development
+technologies. The project provides practical experience in
+frontend development, data persistence, application architecture,
+system modelling, functional testing, and technical documentation.
+
+% ====================================================
+% CHAPTER 12: LIMITATIONS AND FUTURE SCOPE
+% ====================================================
 \chapter{Limitations and Future Scope}
+
 \section{Limitations}
-\begin{itemize}
-    \item The frontend checkout uses simulated payment rather than a live payment gateway.
-    \item The standalone frontend uses browser local storage for persistence.
-    \item The academic prototype's authentication and administration features
-    are not production-grade security mechanisms.
-    \item The optional backend is provided for local full-stack demonstration;
-    the GitHub Pages frontend build is standalone.
-\end{itemize}
+
+\subsection{Local Data Persistence}
+
+The standalone frontend uses browser local storage. Consequently,
+application data is maintained within the local browser environment
+and is not automatically synchronised across multiple devices or
+different browsers.
+
+\subsection{Simulated Payment Processing}
+
+The checkout workflow demonstrates the application-level order
+process but does not connect to a live payment gateway. Real
+financial transactions cannot be processed through the current
+prototype.
+
+\subsection{Authentication and Authorisation}
+
+The current academic prototype does not implement production-grade
+identity verification and server-side access control. Additional
+security mechanisms would be required before commercial deployment.
+
+\subsection{Scalability}
+
+The standalone implementation is intended for academic
+demonstration. Supporting a large number of concurrent users and
+marketplace transactions would require a production backend,
+centralised database, and suitable infrastructure.
+
+\subsection{Notifications and External Integrations}
+
+Automated notifications and external delivery-status integrations
+are not part of the current standalone implementation.
 
 \section{Future Scope}
-\begin{itemize}
-    \item Integrate a production backend and hosted database.
-    \item Implement secure institutional identity verification and server-side authorization.
-    \item Integrate a real payment gateway after completing the required onboarding.
-    \item Add reliable notification and delivery-status integrations.
-    \item Improve monitoring, audit logging, and deployment security.
-\end{itemize}
 
-% ---------- 13 Conclusion ----------
+\subsection{Centralised Backend}
+
+A production backend can be introduced to manage users, products,
+orders, and marketplace information through centralised APIs.
+This would support consistent data access across multiple devices.
+
+\subsection{Hosted Database}
+
+A hosted relational database can provide persistent data storage,
+improved data management, and synchronisation between users and
+devices.
+
+\subsection{Institutional Verification}
+
+The platform can introduce secure institutional email verification
+to restrict access to eligible members of the Thapar community.
+Server-side authorisation should also be implemented to protect
+restricted operations.
+
+\subsection{Real Payment Integration}
+
+A payment gateway can be integrated to support actual financial
+transactions after completing the required provider onboarding,
+security implementation, and testing.
+
+\subsection{Notification System}
+
+Email or other notification services can be introduced to inform
+users about order creation, order-status changes, and other
+marketplace activities.
+
+\subsection{Advanced Search}
+
+Future versions can introduce additional filters based on price,
+condition, availability, and other product attributes. These
+filters can make product discovery more precise.
+
+\subsection{Analytics and Monitoring}
+
+An administrative analytics module can provide information about
+listing activity, user engagement, reported content, and order
+trends. Monitoring can also help identify operational issues.
+
+\subsection{Improved Security}
+
+Future development can include secure authentication, server-side
+authorisation, input validation, audit logging, and protection
+against common web application vulnerabilities.
+
+% ====================================================
+% CHAPTER 13: CONCLUSION
+% ====================================================
 \chapter{Conclusion}
-Thapar Trade demonstrates a campus-focused marketplace prototype that combines
-item discovery, listing management, favourites, cart operations, checkout,
-order tracking, reviews, reports, and administrative moderation. The project
-provides a structured digital interface for marketplace activities within the
-Thapar community. The included diagrams, test cases, and project schedule
-document the design and development work.
 
-% ---------- References ----------
+Thapar Trade was developed as a campus-focused peer-to-peer
+marketplace prototype intended to organise product discovery
+and exchange within the Thapar Institute community.
+
+The project brings together several marketplace operations,
+including product browsing, keyword search, category filtering,
+listing management, favourites, cart operations, simulated
+checkout, order history, reviews, reports, and administrative
+moderation. These functions provide a structured digital
+interface for marketplace activities.
+
+The frontend was developed using React.js, JavaScript, and CSS.
+Browser local storage provides persistence for the standalone
+frontend, while an optional FastAPI and SQLite implementation
+supports local full-stack demonstration. The optional backend
+is separate from the standalone GitHub Pages frontend.
+
+From a software engineering perspective, the project covers
+major stages of application development, including requirement
+analysis, system design, implementation, testing, and
+documentation. The UML and data-flow diagrams, test cases,
+and Gantt chart provide a structured record of the system
+design and development process.
+
+Although the current implementation has limitations related
+to centralised data storage, production authentication, and
+real payment processing, it establishes a foundation for
+further development. Future enhancements can improve
+scalability, security, data synchronisation, payment
+processing, and user notifications.
+
+In conclusion, Thapar Trade demonstrates the practical
+application of software engineering concepts in building
+a structured digital marketplace for a university community.
+
+% ====================================================
+% REFERENCES
+% ====================================================
 \begin{thebibliography}{9}
+
 \bibitem{react}
-React Documentation. \url{https://react.dev/}
+React Documentation.
+\url{https://react.dev/}
 
 \bibitem{fastapi}
-FastAPI Documentation. \url{https://fastapi.tiangolo.com/}
+FastAPI Documentation.
+\url{https://fastapi.tiangolo.com/}
 
 \bibitem{sqlite}
-SQLite Documentation. \url{https://www.sqlite.org/docs.html}
+SQLite Documentation.
+\url{https://www.sqlite.org/docs.html}
 
 \bibitem{githubpages}
-GitHub Pages Documentation. \url{https://docs.github.com/en/pages}
+GitHub Pages Documentation.
+\url{https://docs.github.com/en/pages}
+
+\bibitem{mdn}
+MDN Web Docs, Web Storage API.
+\url{https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API}
+
 \end{thebibliography}
 
 \end{document}
